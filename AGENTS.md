@@ -2,6 +2,14 @@
 
 lmcloud defines one provider-neutral lmcode schema for cloud services (object storage, queue, tables, functions, permissions, user pools). It is implemented by the lmaws, lmazure, lmgcp and lmoci hosts and tested against the local emulators awssim, azuresim, gcpsim and ocisim. Hosts are Go, built on `lmctl-ai/lmcode-go`.
 
+## Relationships
+
+```repo-map
+repo: lmctl-ai/lmcloud
+depends_on: lmctl-ai/lmcode-go
+dependents: lmctl-ai/lmaws, lmctl-ai/lmazure, lmctl-ai/lmgcp, lmctl-ai/lmoci
+```
+
 ## Start here
 
 Read [durable-memory/index.md](durable-memory/index.md) first (design and conformance chapters per service, sim rules, roadmap), then README.md.
