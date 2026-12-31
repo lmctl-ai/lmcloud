@@ -40,6 +40,8 @@ jobs:
           gofmt_out="$(gofmt -l hostkit schema)"
           [ -z "$gofmt_out" ] || { echo "gofmt needed: $gofmt_out" >&2; exit 1; }
           go vet ./...
+          # Go 1.26 t.TempDir() creates subdirs with 0777 & ~umask; campaign journal checks require 0700.
+          umask 077
           go test -race -count=1 ./hostkit ./hostkit/httpguard ./hostkit/invoke ./hostkit/safety ./hostkit/fakeadapter ./hostkit/cloudhost
 
       - name: Conformance scripts syntax and embedded lmcode check
