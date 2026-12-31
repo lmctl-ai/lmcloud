@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["durable-memory/**", "**.md"]
+  pull_request:
+    paths-ignore: ["durable-memory/**", "**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+
+      - name: Install lmscript compiler
+        run: npm install --global @lmctl-ai/lmctl@latest
+
+      - name: Go format, vet, and race unit tests
+        run: |
+          gofmt_out="$(gofmt -l hostkit schema)"
+          [ -z "$gofmt_out" ] || { echo "gofmt needed: $gofmt_out" >&2; exit 1; }
+          go vet ./...
+          go test -race -count=1 ./hostkit ./hostkit/httpguard ./hostkit/invoke ./hostkit/safety ./hostkit/fakeadapter ./hostkit/cloudhost
+
+      - name: Conformance scripts syntax and embedded lmcode check
+        run: LMSCRIPT_BIN="$(command -v lmscript)" bash tests/run-conformance.sh --check all
