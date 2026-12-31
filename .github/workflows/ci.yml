@@ -47,7 +47,7 @@ jobs:
           sudo chown -R "$(id -u):$(id -g)" /sys/fs/cgroup/lmcloud-ci
           # Go 1.26 t.TempDir() creates subdirs with 0777 & ~umask; campaign journal checks require 0700.
           (
-            echo "$$" | sudo tee /sys/fs/cgroup/lmcloud-ci/runner/cgroup.procs >/dev/null
+            echo "$BASHPID" | sudo tee /sys/fs/cgroup/lmcloud-ci/runner/cgroup.procs >/dev/null
             umask 077
             LMSCRIPT_BIN="$(command -v lmscript)" go test -race -count=1 ./...
           )
